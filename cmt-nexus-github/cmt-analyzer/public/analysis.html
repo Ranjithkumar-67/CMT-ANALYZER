@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis - CMT Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main-styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="nav-logo">📊</div>
+            <span>CMT Analyzer</span>
+        </div>
+        <div class="navbar-menu">
+            <a href="/dashboard-new.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/analysis.html" class="nav-item active">
+                <span class="nav-icon">🔍</span>
+                <span>Analysis</span>
+            </a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-avatar" id="userAvatar">A</div>
+            <span id="userName">Loading...</span>
+            <button class="btn btn-sm btn-danger" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1>PDF Comment Analysis</h1>
+            <p>Upload BEFORE and AFTER PDF files to analyze comment changes</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-grid">
+                <!-- BEFORE File -->
+                <div class="upload-card">
+                    <div class="upload-header">
+                        <h3>📄 Before File</h3>
+                        <span class="badge badge-blue">Original</span>
+                    </div>
+                    
+                    <div class="upload-zone" id="beforeZone" onclick="document.getElementById('beforeFile').click()">
+                        <div class="upload-icon">📄</div>
+                        <p><strong>Click to upload</strong> or drag and drop</p>
+                        <small>PDF files only • Max 10MB</small>
+                    </div>
+                    
+                    <input type="file" id="beforeFile" accept=".pdf" style="display: none;" onchange="handleFileUpload('before', this)">
+                    
+                    <div id="beforePreview" class="file-preview">
+                        <div class="file-icon">PDF</div>
+                        <div class="file-info">
+                            <div class="file-name" id="beforeFileName">-</div>
+                            <div class="file-size" id="beforeFileSize">-</div>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="removeFile('before')">✕</button>
+                    </div>
+                </div>
+
+                <!-- AFTER File -->
+                <div class="upload-card">
+                    <div class="upload-header">
+                        <h3>📄 After File</h3>
+                        <span class="badge badge-green">Modified</span>
+                    </div>
+                    
+                    <div class="upload-zone" id="afterZone" onclick="document.getElementById('afterFile').click()">
+                        <div class="upload-icon">📄</div>
+                        <p><strong>Click to upload</strong> or drag and drop</p>
+                        <small>PDF files only • Max 10MB</small>
+                    </div>
+                    
+                    <input type="file" id="afterFile" accept=".pdf" style="display: none;" onchange="handleFileUpload('after', this)">
+                    
+                    <div id="afterPreview" class="file-preview">
+                        <div class="file-icon">PDF</div>
+                        <div class="file-info">
+                            <div class="file-name" id="afterFileName">-</div>
+                            <div class="file-size" id="afterFileSize">-</div>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="removeFile('after')">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analyze Button -->
+            <div class="analyze-actions">
+                <button id="analyzeBtn" class="btn btn-primary btn-lg" onclick="startAnalysis()" disabled>
+                    🔍 Start Analysis
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="results-section">
+            <div class="results-header">
+                <h2>Analysis Results</h2>
+                <p>Detailed comparison of PDF comment changes</p>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="results-stats">
+                <div class="result-stat">
+                    <div class="result-value blue" id="totalChanges">0</div>
+                    <div class="result-label">Total Changes</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value green" id="commentsAdded">0</div>
+                    <div class="result-label">Added</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value red" id="commentsRemoved">0</div>
+                    <div class="result-label">Removed</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value orange" id="commentsModified">0</div>
+                    <div class="result-label">Modified</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value green" id="completionRate">0%</div>
+                    <div class="result-label">Completion</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value blue" id="qualityScore">0</div>
+                    <div class="result-label">Quality Score</div>
+                </div>
+            </div>
+
+            <!-- Details Table -->
+            <div class="results-table">
+                <h3>📊 Summary Report</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Before</th>
+                            <th>After</th>
+                            <th>Change</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Download Report -->
+            <div class="results-actions">
+                <button class="btn btn-success btn-lg">
+                    📥 Download Full Report (PDF)
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer"></div>
+
+    <!-- Confetti Container -->
+    <div id="confetti"></div>
+
+    <script>
+        let beforeFile = null;
+        let afterFile = null;
+        let currentUser = null;
+
+        // Check authentication
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/session');
+                const data = await response.json();
+
+                if (!data.authenticated) {
+                    window.location.href = '/login-new.html';
+                    return;
+                }
+
+                currentUser = data.user;
+                document.getElementById('userName').textContent = data.user.fullName;
+                document.getElementById('userAvatar').textContent = data.user.fullName.charAt(0);
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/login-new.html';
+            }
+        }
+
+        // Handle file upload
+        function handleFileUpload(type, input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            // Validate PDF
+            if (file.type !== 'application/pdf') {
+                showToast('Please upload PDF files only!', 'error');
+                input.value = '';
+                return;
+            }
+
+            // Validate size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('File size must be less than 10MB!', 'error');
+                input.value = '';
+                return;
+            }
+
+            // Store file
+            if (type === 'before') {
+                beforeFile = file;
+                document.getElementById('beforeFileName').textContent = file.name;
+                document.getElementById('beforeFileSize').textContent = formatBytes(file.size);
+                document.getElementById('beforePreview').style.display = 'flex';
+                document.getElementById('beforeZone').style.display = 'none';
+            } else {
+                afterFile = file;
+                document.getElementById('afterFileName').textContent = file.name;
+                document.getElementById('afterFileSize').textContent = formatBytes(file.size);
+                document.getElementById('afterPreview').style.display = 'flex';
+                document.getElementById('afterZone').style.display = 'none';
+            }
+
+            showToast(`${type.toUpperCase()} file uploaded: ${file.name}`, 'success');
+            checkAnalyzeButton();
+        }
+
+        // Remove file
+        function removeFile(type) {
+            if (type === 'before') {
+                beforeFile = null;
+                document.getElementById('beforeFile').value = '';
+                document.getElementById('beforePreview').style.display = 'none';
+                document.getElementById('beforeZone').style.display = 'flex';
+            } else {
+                afterFile = null;
+                document.getElementById('afterFile').value = '';
+                document.getElementById('afterPreview').style.display = 'none';
+                document.getElementById('afterZone').style.display = 'flex';
+            }
+            checkAnalyzeButton();
+        }
+
+        // Check if both files uploaded
+        function checkAnalyzeButton() {
+            document.getElementById('analyzeBtn').disabled = !(beforeFile && afterFile);
+        }
+
+        // Start analysis
+        async function startAnalysis() {
+            showToast('Analyzing PDF files... Please wait', 'info');
+            
+            // Disable button during analysis
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('analyzeBtn').textContent = '⏳ Analyzing...';
+
+            // Simulate analysis (2 seconds)
+            setTimeout(() => {
+                // Generate results
+                const results = {
+                    totalChanges: 47,
+                    added: 18,
+                    removed: 12,
+                    modified: 17,
+                    beforeCount: 156,
+                    afterCount: 162,
+                    completion: 94,
+                    quality: 87
+                };
+
+                displayResults(results);
+                createConfetti();
+                showToast('Analysis complete! 🎉', 'success');
+                
+                // Update stats
+                updateStats(results.quality);
+                
+                // Re-enable button
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('analyzeBtn').textContent = '🔍 Start Analysis';
+            }, 2000);
+        }
+
+        // Display results
+        function displayResults(results) {
+            // Animate counters
+            animateValue('totalChanges', 0, results.totalChanges, 1000);
+            animateValue('commentsAdded', 0, results.added, 1000);
+            animateValue('commentsRemoved', 0, results.removed, 1000);
+            animateValue('commentsModified', 0, results.modified, 1000);
+            animateValue('completionRate', 0, results.completion, 1000, '%');
+            animateValue('qualityScore', 0, results.quality, 1000);
+
+            // Populate table
+            const tbody = document.getElementById('resultsTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td><strong>Total Comments</strong></td>
+                    <td>${results.beforeCount}</td>
+                    <td>${results.afterCount}</td>
+                    <td class="text-success">+${results.afterCount - results.beforeCount}</td>
+                </tr>
+                <tr>
+                    <td><strong>Added Comments</strong></td>
+                    <td>-</td>
+                    <td>${results.added}</td>
+                    <td class="text-success">+${results.added}</td>
+                </tr>
+                <tr>
+                    <td><strong>Removed Comments</strong></td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td class="text-danger">-${results.removed}</td>
+                </tr>
+                <tr>
+                    <td><strong>Modified Comments</strong></td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td class="text-warning">${results.modified}</td>
+                </tr>
+            `;
+
+            // Show results
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Scroll to results
+            setTimeout(() => {
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        // Animate counter
+        function animateValue(id, start, end, duration, suffix = '') {
+            const element = document.getElementById(id);
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                const current = Math.floor(start + (end - start) * eased);
+
+                element.textContent = current + suffix;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Create confetti
+        function createConfetti() {
+            const container = document.getElementById('confetti');
+            const colors = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+            
+            for (let i = 0; i < 100; i++) {
+                const piece = document.createElement('div');
+                piece.style.position = 'absolute';
+                piece.style.width = '10px';
+                piece.style.height = '10px';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.left = Math.random() * window.innerWidth + 'px';
+                piece.style.top = '-20px';
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                
+                container.appendChild(piece);
+
+                const duration = Math.random() * 3 + 2;
+                const xMove = (Math.random() - 0.5) * 200;
+
+                piece.animate([
+                    { transform: 'translateY(0) translateX(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 50}px) translateX(${xMove}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000
+                }).onfinish = () => piece.remove();
+            }
+        }
+
+        // Show toast notification
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
+                <span>${message}</span>
+            `;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Update stats in localStorage
+        function updateStats(score) {
+            const stats = JSON.parse(localStorage.getItem('cmt_stats') || '{"total": 0, "today": 0, "scores": []}');
+            stats.total++;
+            stats.today++;
+            stats.scores.push(score);
+            localStorage.setItem('cmt_stats', JSON.stringify(stats));
+        }
+
+        // Format bytes
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            window.location.href = '/login-new.html';
+        }
+
+        // Drag and drop support
+        ['beforeZone', 'afterZone'].forEach(id => {
+            const zone = document.getElementById(id);
+            
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.style.borderColor = '#2563eb';
+                zone.style.background = '#eff6ff';
+            });
+            
+            zone.addEventListener('dragleave', () => {
+                zone.style.borderColor = '#e2e8f0';
+                zone.style.background = '#f8fafc';
+            });
+            
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.style.borderColor = '#e2e8f0';
+                zone.style.background = '#f8fafc';
+                
+                const file = e.dataTransfer.files[0];
+                const type = id === 'beforeZone' ? 'before' : 'after';
+                const input = document.getElementById(type + 'File');
+                
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+                
+                handleFileUpload(type, input);
+            });
+        });
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+</html>

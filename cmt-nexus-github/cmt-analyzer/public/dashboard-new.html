@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CMT Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main-styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="nav-logo">📊</div>
+            <span>CMT Analyzer</span>
+        </div>
+        <div class="navbar-menu">
+            <a href="/dashboard.html" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/analysis.html" class="nav-item">
+                <span class="nav-icon">🔍</span>
+                <span>Analysis</span>
+            </a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-avatar" id="userAvatar">A</div>
+            <span id="userName">Loading...</span>
+            <button class="btn btn-sm btn-danger" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Welcome to Dashboard</h1>
+            <p>Overview of your code comment analysis activities</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">📊</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalAnalyses">0</div>
+                    <div class="stat-label">Total Analyses</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="completedToday">0</div>
+                    <div class="stat-label">Completed Today</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">⭐</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="avgScore">0%</div>
+                    <div class="stat-label">Average Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="section-header">
+            <h2>Quick Actions</h2>
+        </div>
+
+        <div class="action-grid">
+            <div class="action-card" onclick="window.location.href='/analysis.html'">
+                <div class="action-icon">🔍</div>
+                <h3>New Analysis</h3>
+                <p>Upload PDF files and start analyzing code comments</p>
+                <div class="action-arrow">→</div>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">📈</div>
+                <h3>View Reports</h3>
+                <p>Access your previous analysis reports and history</p>
+                <div class="action-arrow">→</div>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">⚙️</div>
+                <h3>Settings</h3>
+                <p>Configure analysis parameters and preferences</p>
+                <div class="action-arrow">→</div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="section-header">
+            <h2>Recent Activity</h2>
+        </div>
+
+        <div class="activity-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Files</th>
+                        <th>Changes</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="activityTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #94a3b8; padding: 40px;">
+                            No recent activity. Start by creating a new analysis!
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // Check authentication
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/session');
+                const data = await response.json();
+
+                if (!data.authenticated) {
+                    window.location.href = '/login-new.html';
+                    return;
+                }
+
+                // Update user info
+                document.getElementById('userName').textContent = data.user.fullName;
+                document.getElementById('userAvatar').textContent = data.user.fullName.charAt(0);
+
+                // Load stats
+                loadDashboardStats();
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/login-new.html';
+            }
+        }
+
+        function loadDashboardStats() {
+            // Load from localStorage
+            const stats = JSON.parse(localStorage.getItem('cmt_stats') || '{"total": 0, "today": 0, "scores": []}');
+            
+            document.getElementById('totalAnalyses').textContent = stats.total;
+            document.getElementById('completedToday').textContent = stats.today;
+            
+            const avg = stats.scores.length > 0 
+                ? Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length)
+                : 0;
+            document.getElementById('avgScore').textContent = avg + '%';
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            window.location.href = '/login-new.html';
+        }
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+</html>

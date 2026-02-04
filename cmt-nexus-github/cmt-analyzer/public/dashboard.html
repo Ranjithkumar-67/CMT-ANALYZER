@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMT Analyzer - Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <line x1="10" y1="9" x2="8" y2="9"></line>
+                </svg>
+                <span>CMT Analyzer</span>
+            </div>
+            <div class="user-info">
+                <span class="user-name" id="userName"></span>
+                <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <div class="container">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h1>Welcome to CMT Analyzer</h1>
+                <p>Upload your before and after files to analyze code comment changes</p>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <div class="upload-grid">
+                    <!-- Before File -->
+                    <div class="upload-card">
+                        <div class="upload-header">
+                            <h3>Before File</h3>
+                            <span class="badge badge-success">Original</span>
+                        </div>
+                        <div class="upload-area" id="beforeUploadArea">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <p>Click to upload or drag and drop</p>
+                            <p class="file-info">Supported: .js, .py, .java, .c, .cpp, .html, .css, etc.</p>
+                            <input type="file" id="beforeFileInput" accept=".js,.py,.java,.c,.cpp,.h,.html,.css,.txt,.md" hidden>
+                        </div>
+                        <div class="file-display" id="beforeFileDisplay" style="display: none;">
+                            <div class="file-icon">📄</div>
+                            <div class="file-details">
+                                <p class="file-name" id="beforeFileName"></p>
+                                <p class="file-size" id="beforeFileSize"></p>
+                            </div>
+                            <button class="btn-remove" id="removeBeforeBtn">×</button>
+                        </div>
+                    </div>
+
+                    <!-- After File -->
+                    <div class="upload-card">
+                        <div class="upload-header">
+                            <h3>After File</h3>
+                            <span class="badge badge-danger">Modified</span>
+                        </div>
+                        <div class="upload-area" id="afterUploadArea">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <p>Click to upload or drag and drop</p>
+                            <p class="file-info">Supported: .js, .py, .java, .c, .cpp, .html, .css, etc.</p>
+                            <input type="file" id="afterFileInput" accept=".js,.py,.java,.c,.cpp,.h,.html,.css,.txt,.md" hidden>
+                        </div>
+                        <div class="file-display" id="afterFileDisplay" style="display: none;">
+                            <div class="file-icon">📄</div>
+                            <div class="file-details">
+                                <p class="file-name" id="afterFileName"></p>
+                                <p class="file-size" id="afterFileSize"></p>
+                            </div>
+                            <button class="btn-remove" id="removeAfterBtn">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analyze Button -->
+                <div class="analyze-section">
+                    <button class="btn btn-primary btn-large" id="analyzeBtn" disabled>
+                        <span>Start Analysis</span>
+                        <div class="spinner" style="display: none;"></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <h2>Analysis Results</h2>
+                
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-details">
+                            <p class="stat-label">Total Changes</p>
+                            <p class="stat-value" id="totalChanges">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-details">
+                            <p class="stat-label">Completion Rate</p>
+                            <p class="stat-value" id="completionRate">0%</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-details">
+                            <p class="stat-label">Quality Score</p>
+                            <p class="stat-value" id="qualityScore">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Table -->
+                <div class="summary-table">
+                    <h3>Summary</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Before</th>
+                                <th>After</th>
+                                <th>Change</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Download Report -->
+                <div class="download-section">
+                    <button class="btn btn-success btn-large" id="downloadReportBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download PDF Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert Messages -->
+            <div id="alertContainer"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <p>&copy; 2024 CMT Analyzer. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>
